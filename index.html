@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List Aprimorada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .title-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            background-image: linear-gradient(to right, #a78bfa, #f472b6);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-950 via-gray-900 to-black text-gray-100 min-h-screen flex items-center justify-center font-sans p-4">
+
+    <div class="flex flex-col lg:flex-row items-start justify-center gap-8 w-full max-w-7xl">
+        
+        <div class="w-full lg:w-2/5 max-w-lg bg-gray-900 shadow-2xl rounded-[2rem] p-8 border border-gray-800/50">
+            <h1 class="text-4xl font-extrabold title-gradient text-center mb-8 drop-shadow-lg">Assuntos da Semana</h1>
+
+            <div class="flex mb-6">
+                <input id="taskInput" type="text" placeholder="Adicionar nova tarefa..."
+                    class="flex-grow p-4 rounded-l-xl bg-gray-800 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/70 border border-transparent focus:border-purple-500 transition-all duration-300">
+                <button onclick="addTask()" 
+                    class="px-6 py-4 bg-purple-600 hover:bg-purple-700 rounded-r-xl text-white font-bold text-xl transition transform hover:scale-105 active:scale-95">
+                    +
+                </button>
+            </div>
+
+            <ul id="taskList" class="space-y-4 mb-6"></ul>
+
+            <div class="text-center">
+                <button onclick="clearTasks()" 
+                    class="px-6 py-3 bg-red-500 hover:bg-red-600 rounded-xl text-white font-bold transition transform hover:scale-105 active:scale-95">
+                    🗑️ Limpar tudo
+                </button>
+            </div>
+        </div>
+
+        <div class="w-full lg:w-3/5 max-w-2xl h-[450px] bg-gradient-to-br from-purple-800 via-purple-900 to-indigo-900 shadow-2xl rounded-[2rem] p-8 border border-purple-600/50 flex flex-col justify-center items-center text-center">
+            <h2 class="text-3xl font-bold text-white mb-6 drop-shadow-lg">🚀 Mantenha-se Motivado!</h2>
+            <p id="motivationalQuote" class="text-2xl font-semibold italic text-white transition-opacity duration-1000 ease-in-out">
+                "Acredite em você e tudo será possível."
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById("taskInput");
+        const taskList = document.getElementById("taskList");
+        const motivationalQuoteElement = document.getElementById("motivationalQuote");
+
+        const motivationalQuotes = [
+            "Acredite em você e tudo será possível.",
+            "O único lugar onde o sucesso vem antes do trabalho é no dicionário.",
+            "Não espere por oportunidades, crie-as.",
+            "O futuro pertence àqueles que acreditam na beleza de seus sonhos.",
+            "A persistência é o caminho do êxito.",
+            "Cada dia é uma nova chance para mudar sua vida.",
+            "Seja a mudança que você deseja ver no mundo.",
+            "Grandes coisas nunca vêm de zonas de conforto.",
+            "Comece onde você está, use o que você tem, faça o que você pode.",
+            "Nunca é tarde demais para ser quem você poderia ter sido."
+        ];
+
+        let currentQuoteIndex = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadTasks();
+            startMotivationalSlideshow();
+        });
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === "") return;
+
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            tasks.push({ text, done: false });
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+            taskInput.value = "";
+            loadTasks();
+        }
+
+        function renderTask(task, index) {
+            const li = document.createElement("li");
+            li.className = "flex items-center justify-between bg-gray-800/60 rounded-xl px-5 py-3.5 border border-gray-700/50 hover:bg-gray-800 transition-all duration-300";
+
+            const span = document.createElement("span");
+            span.textContent = task.text;
+            span.className = "flex-grow cursor-pointer text-base " + 
+                (task.done ? "line-through text-gray-500" : "text-gray-300");
+            span.onclick = () => toggleTask(index);
+
+            const buttons = document.createElement("div");
+            buttons.className = "flex space-x-2.5 ml-4";
+
+            const checkBtn = document.createElement("button");
+            checkBtn.innerHTML = task.done ? "✅" : "☑️";
+            checkBtn.className = "text-lg hover:scale-125 transition-transform duration-200";
+            checkBtn.onclick = () => toggleTask(index);
+
+            const delBtn = document.createElement("button");
+            delBtn.innerHTML = "🗑️";
+            delBtn.className = "text-lg hover:scale-125 transition-transform duration-200 text-red-400 hover:text-red-500";
+            delBtn.onclick = () => deleteTask(index);
+
+            buttons.appendChild(checkBtn);
+            buttons.appendChild(delBtn);
+
+            li.appendChild(span);
+            li.appendChild(buttons);
+            taskList.appendChild(li);
+        }
+
+        function loadTasks() {
+            taskList.innerHTML = "";
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            tasks.forEach((task, i) => renderTask(task, i));
+        }
+
+        function toggleTask(index) {
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            tasks[index].done = !tasks[index].done;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        function deleteTask(index) {
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            tasks.splice(index, 1);
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        function clearTasks() {
+            localStorage.removeItem("tasks");
+            loadTasks();
+        }
+
+        function showNextQuote() {
+            motivationalQuoteElement.style.opacity = '0'; // Fade out
+            setTimeout(() => {
+                currentQuoteIndex = (currentQuoteIndex + 1) % motivationalQuotes.length;
+                motivationalQuoteElement.textContent = motivationalQuotes[currentQuoteIndex];
+                motivationalQuoteElement.style.opacity = '1'; // Fade in
+            }, 500); // Duração do fade out
+        }
+
+        function startMotivationalSlideshow() {
+            // Exibe a primeira frase imediatamente
+            motivationalQuoteElement.textContent = motivationalQuotes[currentQuoteIndex];
+            // Inicia o slideshow
+            setInterval(showNextQuote, 7000); // Muda a cada 7 segundos
+        }
+    </script>
+</body>
+</html>
